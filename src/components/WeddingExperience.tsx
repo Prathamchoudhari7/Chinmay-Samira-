@@ -9,7 +9,7 @@ import { Mandala, SvgDefs } from "@/components/ornaments/Ornaments";
 import { ScrollTrigger } from "@/lib/gsap";
 import { wedding } from "@/data/wedding";
 
-type Props = { children: ReactNode };
+type Props = { children: ReactNode; musicSrc: string | null };
 
 /**
  * Client shell for the whole invitation.
@@ -19,7 +19,7 @@ type Props = { children: ReactNode };
  *  - The curtain opens by itself; music is attempted as it opens and, if the
  *    browser blocks sound, starts on the guest's first tap (MusicControl).
  */
-export default function WeddingExperience({ children }: Props) {
+export default function WeddingExperience({ children, musicSrc }: Props) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [run, setRun] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -89,7 +89,7 @@ export default function WeddingExperience({ children }: Props) {
       )}
 
       <ScrollCue key={`cue-${run}`} active={phase === "open"} />
-      <MusicControl ref={musicRef} visible={phase === "open"} />
+      <MusicControl ref={musicRef} src={musicSrc} visible={phase === "open"} />
     </ExperienceContext.Provider>
   );
 }

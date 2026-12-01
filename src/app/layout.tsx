@@ -34,11 +34,12 @@ const tiro = Tiro_Devanagari_Marathi({
  * WhatsApp receives absolute Open Graph URLs. The preview image is
  * src/app/opengraph-image.jpg (picked up automatically).
  */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://chinmay-weds-samira.vercel.app";
 
 export const metadata: Metadata = {
   // Without it, Next.js falls back to the Vercel production URL (or localhost in dev).
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: siteMeta.title,
   description: siteMeta.description,
   applicationName: siteMeta.title,
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
     title: siteMeta.title,
     description: siteMeta.description,
     siteName: siteMeta.title,
+    url: "/",
   },
   twitter: {
     card: "summary_large_image",
@@ -74,12 +76,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: browser extensions (e.g. colour pickers) add
+    // attributes to <html>/<body> before React hydrates; this is not our markup.
     <html
       lang="en-IN"
       data-intro="open"
+      suppressHydrationWarning
       className={`${cormorant.variable} ${garamond.variable} ${vibes.variable} ${tiro.variable}`}
     >
-      <body>{children}</body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

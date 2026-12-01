@@ -1,9 +1,9 @@
 # Chinmay & Samira — Wedding Invitation
 
-A mobile-first animated marriage patrika: a royal theatre curtain opens by
-itself onto a sequence of hand-painted miniature chapters. Built with Next.js
-App Router, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger and native HTML
-audio.
+Live: https://chinmay-weds-samira.vercel.app/
+
+A mobile-first animated marriage patrika built with Next.js App Router,
+TypeScript, Tailwind CSS v4 and GSAP + ScrollTrigger.
 
 ## Scripts
 
@@ -18,37 +18,37 @@ audio.
 
 | # | Component | Content |
 |---|---|---|
-| 01 | `CurtainIntro` | Velvet curtain, gold arch, valance, garland, tassels, diyas and monogram. Opens **automatically** after about 0.7 s, in about 3 s. |
-| 02 | `DivineBlessings` | Mandalas, temple arch, Venkateshwara artwork from CWIE.pdf, Marathi blessings revealed one by one |
-| 03 | `CoupleReveal` + `StoryPlayer` | Painted mandap. Samira and Chinmay walk in, exchange varmalas, petals fall, and their names are written in calligraphy |
-| 04 | `WeddingDetails` | Patrika-style date on a gold mandala, with a countdown in gold rosettes (IST) |
-| 05 | `VenueSection` | Cusped temple arch with toran, address, Get Directions, Add to Calendar (Google / `.ics`) |
-| 06 | `ClosingSection` | Closing painting, closing message, Share (Web Share / WhatsApp / copy link), Replay |
+| 01 | `CurtainIntro` | Royal velvet curtain with monogram. Opens **automatically**. |
+| 02 | `DivineBlessings` | Venkateshwara artwork from CWIE.pdf and the Marathi blessings |
+| 03 | `CoupleReveal` + `StoryPlayer` | Wedding film on `floral-stage.webp` (see below) |
+| 04 | `WeddingDetails` | Date on a gold mandala, live countdown (IST) |
+| 05 | `VenueSection` | Address, Get Directions, Add to Calendar (Google / `.ics`) |
+| 06 | `ClosingSection` | `couple-portrait.webp` in a gilded arch, closing words, Share, Replay |
+| ♪ | `MusicControl` | Native-audio `public/audio/bol-halke-halke.mp3` with a floating ON/OFF button |
 
-## Robustness
+The wedding film runs in this order:
 
-- **Curtain safety nets:** the curtain can never trap a guest. There is a
-  JavaScript timeout at 6.5 s, plus a CSS failsafe at 8 s for when
-  JavaScript never runs.
-- **Reduced motion:** a short cross-fade replaces the curtain animation, and
-  every scene shows in its final state.
-- **Lightweight scenery:** static painted layers ship as WebP (see
-  `ASSETS.md`); only the animated parts are live SVG. Decorative CSS loops
-  pause while off screen.
+1. Chinmay enters from the left and Samira from the right.
+2. They cross-fade into their standing poses.
+3. They pause together.
+4. The varmalas are exchanged: Samira's goes to Chinmay first, then his to her.
+5. Petals and sparkles fall, then the names appear in calligraphy.
+
+## Music
+
+- Native `<audio>` that loops and fades in.
+- Playback is attempted as the curtain opens. Mobile browsers usually block
+  that, so it starts on the guest's first tap.
+- The music button and the guest's mute choice persist across Replay.
+- Set where the song starts with `wedding.music.startAt` in `src/data/wedding.ts`.
+- If the file is missing, the site stays silent and shows no button.
 
 ## Where things live
 
-- `src/data/wedding.ts`: all wedding details (single source of truth)
-- `src/components/art/`: the characters, story painting and rendered-painting manifest
-- `src/components/ornaments/`: SVG ornaments, monogram and petals
-- `src/app/invitation.ics/route.ts`: calendar file, prerendered at build time
-- `src/app/art-source/`: dev-only view of the editable SVG painting layers
-- `reference/`: private reference photo (git-ignored, never served)
-- `ASSETS.md`: artwork inventory, re-render steps and the missing music
+- `src/data/wedding.ts`: all wedding details and the canonical URL
+- `src/components/story/`: stage layout (`storyArt.ts`), couple, varmala SVG
+- `src/components/ornaments/`: SVG ornaments, monogram, petals
+- `ASSETS.md`: artwork inventory and which extra poses would allow moving arms
 
-## Deploying
-
-- Set `NEXT_PUBLIC_SITE_URL` to the live address so link previews use
-  absolute URLs. On Vercel this is optional.
-- `noindex, nofollow` is set, but it is **not** access control: anyone with
-  the link can open the invitation.
+`noindex, nofollow` is set, but it is not access control: anyone with the link
+can open the invitation.

@@ -795,40 +795,8 @@ summary {
 }
 
 /* ==========================================================================
-   Art stages (Scenes 03, 04, 06)
+   Shared pieces: countdown, calendar menu, desktop margins
    ========================================================================== */
-
-.art-stage {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-  width: 100%;
-}
-
-.art-stage__layer {
-  position: absolute;
-  left: 0;
-  top: -5%;
-  width: 100%;
-  height: 110%;
-}
-
-.art-stage__layer > svg {
-  width: 100%;
-  height: 100%;
-}
-
-.art-stage__fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 18%;
-  background: linear-gradient(to bottom, rgb(251 243 228 / 0), var(--color-paper));
-  z-index: 5;
-  pointer-events: none;
-}
-
 
 /* Countdown */
 .countdown {
@@ -873,25 +841,6 @@ summary {
   color: var(--color-gold-deep);
 }
 
-/* Stationery card (Scene 05) */
-.stationery {
-  position: relative;
-  padding: 3rem 1.1rem 2.4rem;
-  border: 1px solid var(--color-gold);
-  outline: 1px solid rgb(188 148 84 / 0.45);
-  outline-offset: -7px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(255 250 238 / 0.95), transparent 70%),
-    var(--color-paper);
-}
-
-.stationery__corner {
-  position: absolute;
-  width: 56px;
-  height: 56px;
-  color: var(--color-gold);
-}
-
 /* Calendar disclosure (native <details>, works without JS) */
 .calendar-menu > summary {
   list-style: none;
@@ -904,38 +853,6 @@ summary {
 .calendar-menu[open] > summary {
   background: var(--color-maroon);
   color: var(--color-ivory);
-}
-
-/* Music control */
-.music-toggle {
-  position: fixed;
-  right: calc(0.9rem + var(--safe-right));
-  bottom: calc(0.9rem + var(--safe-bottom));
-  z-index: var(--z-controls);
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid var(--color-gold-light);
-  background: radial-gradient(circle at 35% 30%, #8b3445, var(--color-maroon-deep));
-  color: #f6dfaa;
-  box-shadow: 0 0 0 3px rgb(74 26 38 / 0.25), 0 6px 18px rgb(0 0 0 / 0.3);
-  cursor: pointer;
-}
-
-.music-toggle::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  border: 1px dashed rgb(220 192 138 / 0.45);
-}
-
-@media (min-width: 40rem) {
-  .music-toggle {
-    right: max(1.5rem, calc(50% - var(--canvas-max) / 2 - 4.5rem));
-  }
 }
 
 /* Reduced motion: no decorative loops. */
@@ -952,18 +869,6 @@ summary {
   }
 }
 
-
-/* Gentle hand-off from the previous ivory scene into a darker painting. */
-.art-stage__fade-top {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 9%;
-  background: linear-gradient(to top, rgb(251 243 228 / 0), var(--color-paper));
-  z-index: 5;
-  pointer-events: none;
-}
 
 /* Desktop margins: two faint gold mandalas framing the portrait canvas. */
 .desktop-margins {
@@ -999,13 +904,13 @@ summary {
 
 
 /* ==========================================================================
-   Miniature-painting frame (hashiya border) + story stage
+   Wedding film (Scene 03) — the approved cartoon couple on the floral stage
    ========================================================================== */
 
-.miniature-frame {
+.story-frame {
   position: relative;
   margin-block: 0;
-  padding: 7px;
+  padding: 9px;
   background-color: var(--color-maroon);
   background-image: var(--hashiya);
   background-size: 14px 14px;
@@ -1013,13 +918,13 @@ summary {
     0 0 0 1px var(--color-gold),
     0 0 0 4px var(--color-ivory),
     0 0 0 5px rgb(188 148 84 / 0.7),
-    0 14px 34px rgb(80 59 43 / 0.22);
+    0 16px 36px rgb(80 59 43 / 0.25);
 }
 
-.miniature-frame::after {
+.story-frame::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 8px;
   border: 1px solid var(--color-gold-light);
   pointer-events: none;
   z-index: 6;
@@ -1028,8 +933,8 @@ summary {
 .story-stage {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  background: #f6e2cf;
+  aspect-ratio: 783 / 1024;
+  background: #f4ead9;
   isolation: isolate;
 }
 
@@ -1039,44 +944,94 @@ summary {
   will-change: transform;
 }
 
-.story-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.story-img {
+  object-fit: contain;
 }
 
+.story-actor,
+.story-varmala,
+.story-diya {
+  position: absolute;
+}
+
+.story-actor {
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 6px rgb(80 50 20 / 0.18));
+}
+
+/* Without motion the finished scene shows: standing, garlanded couple. */
+.story-actor[data-pose="enter"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.story-varmala {
+  will-change: transform;
+  filter: drop-shadow(0 2px 2px rgb(60 30 10 / 0.25));
+}
+
+.story-diya {
+  filter: drop-shadow(0 0 10px rgb(255 190 90 / 0.7));
+}
+
+/* Warm golden stage light */
 .story-glow {
   position: absolute;
-  left: 22%;
-  right: 22%;
-  top: 40%;
-  height: 52%;
-  background: radial-gradient(ellipse at 50% 55%, rgb(255 228 165 / 0.85), rgb(255 228 165 / 0.35) 45%, transparent 72%);
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 38%, rgb(255 226 160 / 0.38), transparent 70%),
+    linear-gradient(180deg, rgb(255 236 200 / 0.12), transparent 40%, rgb(190 130 60 / 0.12));
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.story-bloom {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 22%;
+  height: 62%;
+  background: radial-gradient(ellipse at 50% 46%, rgb(255 242 205 / 0.75), rgb(255 214 140 / 0.3) 42%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
   pointer-events: none;
 }
 
 .story-shower {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
   z-index: 5;
+}
+
+/* Gold four-point sparkles */
+.story-sparkle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: radial-gradient(circle, #fff6d6 0 18%, transparent 20%),
+    conic-gradient(from 45deg, transparent 0 20%, #f1d79b 22% 28%, transparent 30% 45%, #f1d79b 47% 53%, transparent 55% 70%, #f1d79b 72% 78%, transparent 80% 95%, #f1d79b 97%);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 72%);
+  mask: radial-gradient(circle, #000 30%, transparent 72%);
+  opacity: 0;
+}
+
+.story-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 46px rgb(90 60 30 / 0.28);
+  pointer-events: none;
+  z-index: 6;
 }
 
 .story-name {
   will-change: clip-path;
 }
 
-/* Gently swaying hanging flowers — only while the painting is on screen. */
-.sway {
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-  animation: sway 3.6s ease-in-out infinite alternate;
-}
-
-@keyframes sway {
-  from { transform: rotate(-2.4deg); }
-  to { transform: rotate(2.4deg); }
-}
-
-[data-inview="false"] :is(.sway, .diya__flame, .diya__glow) {
+/* Decorative loops pause while their block is off screen. */
+[data-inview="false"] :is(.diya__flame, .diya__glow, .finale__rays) {
   animation-play-state: paused;
 }
 
@@ -1206,19 +1161,11 @@ summary {
   filter: drop-shadow(0 1px 1px rgb(60 10 20 / 0.25));
 }
 
-.miniature-frame {
-  padding: 9px;
-}
-
-.miniature-frame::after {
-  inset: 8px;
-}
-
 /* ==========================================================================
-   Closing page of the patrika (Scene 06)
+   Closing scene (Scene 06) — the couple beneath the floral arch at dusk
    ========================================================================== */
 
-.patrika {
+.finale {
   position: relative;
   margin-inline: calc(3cqi + var(--safe-left)) calc(3cqi + var(--safe-right));
   padding: 9px;
@@ -1232,68 +1179,163 @@ summary {
     0 18px 40px rgb(80 59 43 / 0.25);
 }
 
-.patrika__inner {
+.finale__inner {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 0 clamp(1rem, 5cqi, 1.6rem) 2.6rem;
+  padding: clamp(1.6rem, 8cqi, 2.4rem) clamp(1rem, 5cqi, 1.6rem) 2.4rem;
   background:
-    radial-gradient(ellipse 90% 45% at 50% 30%, rgb(255 236 190 / 0.55), transparent 70%),
-    radial-gradient(ellipse at 50% 18%, #fffaf0, #fbf0da 55%, #f5e3c2),
-    var(--color-paper);
+    radial-gradient(ellipse 90% 38% at 50% 28%, rgb(255 222 165 / 0.6), transparent 70%),
+    radial-gradient(ellipse at 50% 18%, #fffaf0, #fbf0da 55%, #f5e3c2);
   box-shadow:
     inset 0 0 0 1px var(--color-gold-light),
     inset 0 0 0 6px rgb(255 250 240 / 0.8),
     inset 0 0 0 7px rgb(188 148 84 / 0.45);
 }
 
-.patrika__corner {
+.finale__corner {
   position: absolute;
-  z-index: 2;
-  width: min(22cqi, 96px);
+  z-index: 4;
+  width: min(20cqi, 88px);
   pointer-events: none;
 }
 
-.patrika__corner--tl { top: 4px; left: 4px; }
-.patrika__corner--tr { top: 4px; right: 4px; transform: scaleX(-1); }
-.patrika__corner--bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
-.patrika__corner--br { bottom: 4px; right: 4px; transform: scale(-1); }
+.finale__corner--tl { top: 4px; left: 4px; }
+.finale__corner--tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.finale__corner--bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.finale__corner--br { bottom: 4px; right: 4px; transform: scale(-1); }
 
-.patrika__toran {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 72%;
-  translate: -50% 0;
-  z-index: 1;
-}
-
-.patrika__vignette {
-  position: relative;
-  width: 84%;
-  margin: 0.9rem auto 0;
-  filter: drop-shadow(0 10px 18px rgb(120 80 40 / 0.18));
-}
-
-.patrika__lamps {
-  display: flex;
-  justify-content: space-between;
-  width: 96%;
-  margin: -12cqi auto 0;
-  position: relative;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.patrika__mandala {
+.finale__mandala {
   position: absolute;
   left: 50%;
-  bottom: -46cqi;
+  bottom: -44cqi;
   width: 86cqi;
   max-width: none;
   translate: -50% 0;
   color: var(--color-gold);
-  opacity: 0.22;
+  opacity: 0.2;
   pointer-events: none;
   z-index: -1;
+}
+
+/* Gilded arch frame */
+.finale__arch {
+  position: relative;
+  width: 88%;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
+  background: linear-gradient(#f1d79b, #bc9454 40%, #8e6a32);
+  box-shadow:
+    0 0 0 1px #8e6a32,
+    0 0 0 5px #fbf3e4,
+    0 0 0 6px rgb(188 148 84 / 0.7),
+    0 18px 30px rgb(120 70 30 / 0.28);
+}
+
+.finale__window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 3px 3px / 29% 29% 3px 3px;
+  isolation: isolate;
+  background: #3b1a1c;
+}
+
+/* A layer taller than the window, so parallax never reveals an edge. */
+.finale__scene {
+  position: absolute;
+  inset: -5% 0;
+}
+
+.finale__portrait {
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+/* Golden-hour warmth: amber light from above, soft shade at the foot. */
+.finale__dusk {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 8%, rgb(255 214 150 / 0.4), transparent 70%),
+    linear-gradient(180deg, rgb(255 200 140 / 0.12), transparent 45%, rgb(110 50 30 / 0.22));
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.finale__rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 180deg at 50% -4%, rgb(255 232 175 / 0.18) 0deg 3.5deg, transparent 3.5deg 10deg);
+  -webkit-mask: linear-gradient(180deg, #000 10%, transparent 72%);
+  mask: linear-gradient(180deg, #000 10%, transparent 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: rays 8s ease-in-out infinite alternate;
+}
+
+@keyframes rays {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+/* Brass lamps at the foot of the arch, a lotus between them */
+.finale__lamps {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  margin: -7cqi auto 0;
+  pointer-events: none;
+}
+
+.finale__lamp {
+  width: min(13cqi, 3.4rem);
+  filter: drop-shadow(0 0 10px rgb(255 190 90 / 0.5));
+}
+
+.finale__lotus {
+  width: min(22cqi, 5.4rem);
+}
+
+/* Music control */
+.music-toggle {
+  position: fixed;
+  right: calc(0.9rem + var(--safe-right));
+  bottom: calc(0.9rem + var(--safe-bottom));
+  z-index: var(--z-controls);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-light);
+  background: radial-gradient(circle at 35% 30%, #8b3445, var(--color-maroon-deep));
+  color: #f6dfaa;
+  box-shadow: 0 0 0 3px rgb(74 26 38 / 0.25), 0 6px 18px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+
+.music-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgb(220 192 138 / 0.45);
+}
+
+@media (min-width: 40rem) {
+  .music-toggle {
+    right: max(1.5rem, calc(50% - var(--canvas-max) / 2 - 4.5rem));
+  }
+}
+
+/* Reduced motion: no decorative loops. */
+@media (prefers-reduced-motion: reduce) {
+  .finale__rays {
+    animation: none;
+  }
 }

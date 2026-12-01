@@ -1,19 +1,26 @@
 import Image from "next/image";
 import SceneReveal from "@/components/SceneReveal";
 import StoryPlayer from "@/components/StoryPlayer";
+import { Diya, VineDivider } from "@/components/ornaments/Ornaments";
+import { NameFlourish, PetalSprite } from "@/components/ornaments/Luxe";
 import PetalField from "@/components/ornaments/PetalField";
-import { VineDivider } from "@/components/ornaments/Ornaments";
-import { StoryDecor } from "@/components/art/StoryArt";
-import { PAINTINGS, PAINTING_SIZES } from "@/components/art/paintings";
-import { CoupleCast } from "@/components/art/Characters";
+import Couple from "@/components/story/Couple";
+import { boxStyle, DIYAS, STAGE } from "@/components/story/storyArt";
 import { wedding } from "@/data/wedding";
 
-const SHOWER = ["#e8892b", "#f2b33d", "#c2485a", "#f6c2c0", "#fdf8ec"];
+const PETALS = ["url(#wi-petal-rose)", "url(#wi-petal-jasmine)", "url(#wi-petal-rose)", "url(#wi-petal-blush)", "url(#wi-petal-jasmine)"];
+const SPARKLES = [[22, 30], [74, 26], [50, 18], [34, 52], [66, 48], [16, 66], [84, 62], [46, 38]];
 
 /**
- * Scene 03 — The wedding story: a miniature painting of the mandap in which
- * Samira and Chinmay walk in, exchange varmalas and are showered with
- * petals; their names are then written out in calligraphy.
+ * Scene 03 — the wedding film on the floral stage:
+ *   stage reveal (camera, golden light, drifting petals, diyas) → Chinmay
+ *   walks in from the left, Samira from the right → they meet and pause →
+ *   Samira places her varmala around Chinmay's neck, then Chinmay around
+ *   Samira's → rose and jasmine petals, gold sparkles → names in
+ *   calligraphy and the invitation wording.
+ *
+ * The markup is the finished scene (the garlanded couple), so reduced-motion
+ * and no-JS guests see it with the words. StoryPlayer adds the motion.
  */
 export default function CoupleReveal() {
   const { groom, bride } = wedding.couple;
@@ -24,54 +31,55 @@ export default function CoupleReveal() {
       <VineDivider className="mx-auto mb-6 w-[min(84cqi,22rem)]" data-draw />
 
       <StoryPlayer>
-        <figure className="miniature-frame mx-[calc(3cqi+var(--safe-left))]" aria-label="Painting: Samira and Chinmay exchange varmalas beneath a floral mandap">
+        <figure
+          className="story-frame mx-[calc(3cqi+var(--safe-left))]"
+          aria-label="Animated scene: Chinmay in a navy sherwani and Samira in a blue saree meet on a floral wedding stage and exchange jasmine varmalas"
+        >
           <div className="story-stage">
             <div className="story-cam">
-              <div className="art-stage__layer" data-depth="3">
-                <Image src={PAINTINGS.storyBackdrop.src} alt="" fill sizes={PAINTING_SIZES} className="object-cover" />
-              </div>
-              <div className="story-layer">
-                <Image src={PAINTINGS.storySet.src} alt="" fill sizes={PAINTING_SIZES} className="object-cover" />
-              </div>
+              <Image src={STAGE.src} alt="" fill sizes="(max-width: 480px) 94vw, 456px" quality={85} className="story-img" />
               <div className="story-glow" aria-hidden="true" />
-              <div className="story-layer">
-                <StoryDecor />
-              </div>
-              <svg className="story-layer" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <CoupleCast story />
-              </svg>
+              {DIYAS.map((d) => (
+                <div key={d.x} className="story-diya" style={boxStyle(d)} aria-hidden="true">
+                  <Diya className="h-full w-full" />
+                </div>
+              ))}
+              <Couple />
+              <div className="story-bloom" aria-hidden="true" />
             </div>
-            <div className="petals story-shower" aria-hidden="true">
-              {Array.from({ length: 18 }, (_, i) => (
-                <span
-                  key={i}
-                  className="shower-petal story-petal"
-                  style={{ left: `${(i * 37) % 96}%`, background: `linear-gradient(135deg, ${SHOWER[i % 5]}, ${SHOWER[(i + 2) % 5]})` }}
-                />
+
+            <PetalField count={6} palette="rose" seed={31} />
+            <div className="story-shower" aria-hidden="true">
+              {Array.from({ length: 22 }, (_, i) => (
+                <span key={i} className="shower-petal shower-petal--sprite story-petal">
+                  <PetalSprite fill={PETALS[i % PETALS.length]} />
+                </span>
+              ))}
+              {SPARKLES.map(([x, y]) => (
+                <span key={`${x}-${y}`} className="story-sparkle" style={{ left: `${x}%`, top: `${y}%` }} />
               ))}
             </div>
-            <PetalField count={6} palette="mixed" seed={31} />
+            <div className="story-vignette" aria-hidden="true" />
           </div>
         </figure>
 
-        <div className="relative z-10 mt-7 px-[calc(var(--gutter)+var(--safe-left))]">
+        <div className="story-words relative z-10 mt-7 px-[calc(var(--gutter)+var(--safe-left))]">
           {emblem && (
-            <Image src={emblem.src} width={emblem.width} height={emblem.height} alt={emblem.alt} className="mx-auto mb-4 h-auto w-[min(36cqi,8.5rem)] opacity-90" data-reveal />
+            <Image src={emblem.src} width={emblem.width} height={emblem.height} alt={emblem.alt} className="mx-auto mb-4 h-auto w-[min(34cqi,8rem)] opacity-90" data-reveal />
           )}
-          <p className="display text-[clamp(1.2rem,5.6cqi,1.45rem)] italic text-brown" data-reveal>
-            {wedding.invitation.lead}
-          </p>
+          <p className="story-line display text-[clamp(1.2rem,5.6cqi,1.45rem)] italic text-brown">{wedding.invitation.lead}</p>
 
-          <h1 id="couple-title" className="mt-2">
+          <h1 id="couple-title" className="mt-1">
             <span className="story-name script block text-[length:var(--text-script)] text-maroon">{groom.firstName}</span>
-            <span className="story-name script block text-[clamp(1.8rem,9cqi,2.4rem)] text-gold-deep" aria-hidden="true">
+            <span className="story-name script block text-[clamp(1.8rem,9cqi,2.4rem)] leading-[0.9] text-gold-deep" aria-hidden="true">
               &amp;
             </span>
             <span className="sr-only"> and </span>
             <span className="story-name script block text-[length:var(--text-script)] text-maroon">{bride.firstName}</span>
           </h1>
+          <NameFlourish className="story-line mx-auto mt-1 w-[min(66cqi,16rem)]" />
 
-          <p className="display mx-auto mt-4 max-w-[22rem] text-[clamp(1.15rem,5.2cqi,1.35rem)] italic text-brown" data-reveal>
+          <p className="story-line display mx-auto mt-3 max-w-[22rem] text-balance text-[clamp(1.15rem,5.2cqi,1.35rem)] italic text-brown">
             {wedding.invitation.request}
           </p>
         </div>

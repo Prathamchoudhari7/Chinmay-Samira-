@@ -14,20 +14,22 @@ type Status = "idle" | "playing" | "blocked" | "error";
 
 type Props = {
   ref?: Ref<MusicApi>;
+  /** Public path of the song, or null when no authorised file is present. */
+  src: string | null;
   visible: boolean;
 };
 
 /**
  * Background music with a small circular mute control.
  *
- * Renders nothing (and requests nothing) while `wedding.music.src` is null.
+ * Renders nothing (and requests nothing) while `src` is null — the page
+ * passes it only when public/audio/bol-halke-halke.mp3 actually exists.
  * If the file fails to load, the control hides itself. Playback is attempted
  * as the curtain opens; mobile browsers usually block sound without a tap,
  * so it then starts on the guest's first tap (or via this control). It fades
  * in, loops, and pauses while the tab is hidden (e.g. back to WhatsApp).
  */
-export default function MusicControl({ ref, visible }: Props) {
-  const src: string | null = wedding.music.src;
+export default function MusicControl({ ref, src, visible }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [muted, setMuted] = useState(false);
@@ -36,13 +38,15 @@ export default function MusicControl({ ref, visible }: Props) {
     const audio = audioRef.current;
     if (!audio) return;
     gsap.killTweensOf(audio);
+    // Start from the configured passage on first play (wedding.music.startAt).
+    if (audio.currentTime < wedding.music.startAt) audio.currentTime = wedding.music.startAt;
     audio.volume = 0;
     audio
       .play()
       .then(() => {
         setStatus("playing");
         // Volume is read-only on iOS; the fade simply has no effect there.
-        gsap.to(audio, { volume: 1, duration: 2.5, ease: "sine.inOut" });
+        gsap.to(audio, { volume: 0.6, duration: 3, ease: "sine.inOut" });
       })
       .catch(() => setStatus("blocked"));
   };

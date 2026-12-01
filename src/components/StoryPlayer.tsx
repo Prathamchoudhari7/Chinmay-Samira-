@@ -2,23 +2,38 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, MOTION_QUERIES } from "@/lib/gsap";
-import { COUPLE } from "@/components/art/coupleLayout";
+import { ACTORS, STAGE, VARMALAS, type Box } from "@/components/story/storyArt";
+
+/** Start fully off-stage: Chinmay left, Samira right (in % of own width). */
+const GROOM_OFF = -((ACTORS.groomEnter.box.x + ACTORS.groomEnter.box.w) / ACTORS.groomEnter.box.w) * 100 - 3;
+const BRIDE_OFF = ((STAGE.width - ACTORS.brideEnter.box.x) / ACTORS.brideEnter.box.w) * 100 + 3;
+
+/** Transform that moves a varmala from its worn box to another box. */
+const at = (worn: Box, b: Box) => ({
+  xPercent: ((b.x - worn.x) / worn.w) * 100,
+  yPercent: ((b.y - worn.y) / worn.h) * 100,
+  scale: b.w / worn.w,
+});
 
 /**
- * Plays the wedding story once, when the painting is comfortably in view:
- *   camera settles on the empty mandap → Samira enters from the left →
- *   Chinmay from the right → varmala exchange (pose cross-fades + garlands
- *   travelling to each other's necks) → petal shower → names in calligraphy.
+ * The wedding film (≈ 9.5 s), played once when the stage scrolls into view.
  *
- * Movement is translation with a gentle step-bob and hem sway — not a walk
- * cycle. Markup renders the finished scene, so reduced motion / no-JS
- * visitors simply see the couple garlanded. Everything is reverted on
- * unmount (Replay remounts the scene).
+ *  A · Stage       camera settles on the floral stage, golden light, diyas
+ *  B · Entrance    Chinmay walks in from the left, Samira from the right
+ *                  (walking poses, a gentle glide with a soft step), then
+ *                  cross-fade into their standing poses at the centre
+ *  C · Meeting     a pause, each leaning towards the other; the varmalas
+ *                  appear in their hands
+ *  D · Varmala     Samira raises her garland over Chinmay's head and lowers
+ *                  it onto his shoulders; then Chinmay does the same for her
+ *  E · Celebration petals, gold sparkles, warm light, names, wording
+ *
+ * Replay remounts the scene, so useGSAP's cleanup resets everything.
  */
 export default function StoryPlayer({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
-  // Decorative CSS loops (swaying strands, lamp flames) run only on screen.
+  // Decorative CSS loops run only while the stage is on screen.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -37,77 +52,102 @@ export default function StoryPlayer({ children }: { children: ReactNode }) {
       mm.add(MOTION_QUERIES.okMotion, () => {
         const q = gsap.utils.selector(el);
         const stage = q(".story-stage")[0] as HTMLElement;
-        const bride = q(".story-stage .cast-bride")[0];
-        const groom = q(".story-stage .cast-groom")[0];
-        const heldB = q(".story-stage .held-bride")[0];
-        const heldG = q(".story-stage .held-groom")[0];
-        const arm = (who: "bride" | "groom", pose: "hold" | "raise" | "rest") => q(`.story-stage .cast-${who} .arm-${pose}`);
-        const worn = (who: "bride" | "groom") => q(`.story-stage .cast-${who} .garland-worn`);
+        const cam = q(".story-cam");
+        const groomWalk = q(".story-actor--groom[data-pose='enter']");
+        const brideWalk = q(".story-actor--bride[data-pose='enter']");
+        const groomStand = q(".story-actor--groom[data-pose='stand']");
+        const brideStand = q(".story-actor--bride[data-pose='stand']");
+        const toGroom = q(".story-varmala--to-groom");
+        const toBride = q(".story-varmala--to-bride");
+        const glow = q(".story-glow");
+        const bloom = q(".story-bloom");
         const names = q(".story-name");
+        const lines = q(".story-line");
         const petals = q(".story-petal");
-        const { entrance: E } = COUPLE;
-        const H = stage.offsetHeight;
+        const sparkles = q(".story-sparkle");
+        const { fromBride, fromGroom } = VARMALAS;
 
-        // --- starting state (couple off-stage, garlands in hand) ---------
-        gsap.set(q(".story-cam"), { scale: 1.07, transformOrigin: "50% 62%" });
-        gsap.set(bride, { x: COUPLE.brideX - E });
-        gsap.set(groom, { x: COUPLE.groomX + E });
-        gsap.set(heldB, { x: COUPLE.brideHeld.x - E, opacity: 1 });
-        gsap.set(heldG, { x: COUPLE.groomHeld.x + E, opacity: 1 });
-        gsap.set([...worn("bride"), ...worn("groom"), ...arm("bride", "rest"), ...arm("groom", "rest")], { opacity: 0 });
-        gsap.set([...arm("bride", "hold"), ...arm("groom", "hold")], { opacity: 1 });
-        gsap.set(q(".story-glow"), { autoAlpha: 0 });
-        gsap.set(names, { clipPath: "inset(-10% 100% -20% 0%)" });
+        // ---- opening state -------------------------------------------------
+        gsap.set(cam, { scale: 1.12, yPercent: 4, transformOrigin: "50% 25%" });
+        gsap.set(glow, { autoAlpha: 0 });
+        gsap.set([groomWalk, brideWalk], { autoAlpha: 1, transformOrigin: "50% 100%" });
+        gsap.set(groomWalk, { xPercent: GROOM_OFF });
+        gsap.set(brideWalk, { xPercent: BRIDE_OFF });
+        gsap.set([groomStand, brideStand], { autoAlpha: 0, transformOrigin: "50% 100%" });
+        gsap.set([toGroom, toBride], { autoAlpha: 0, transformOrigin: "0% 0%" });
+        gsap.set(toGroom, at(fromBride.worn, fromBride.held));
+        gsap.set(toBride, at(fromGroom.worn, fromGroom.held));
+        gsap.set(bloom, { autoAlpha: 0 });
+        gsap.set(sparkles, { autoAlpha: 0, scale: 0.3 });
+        gsap.set(names, { clipPath: "inset(-20% 100% -30% 0%)" });
+        gsap.set(lines, { autoAlpha: 0, y: 12 });
 
         const tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
 
-        // 1 · the empty mandap, camera easing back
-        tl.to(q(".story-cam"), { scale: 1, duration: 3.4, ease: "power2.out" }, 0);
+        // A · the stage
+        tl.to(cam, { scale: 1, yPercent: 0, duration: 3, ease: "power2.inOut" }, 0)
+          .to(glow, { autoAlpha: 1, duration: 1.6 }, 0.2);
 
-        // 2–4 · Samira from the left, Chinmay from the right
-        const walk = (who: "bride" | "groom", figure: Element, held: Element, toX: number, toHeld: number, at: number) => {
-          tl.to(figure, { x: toX, duration: 2.9, ease: "power1.out" }, at)
-            .to(held, { x: toHeld, duration: 2.9, ease: "power1.out" }, at)
-            .to([q(`.story-stage .cast-${who} .walker`), held], { y: "-=1.6", duration: 0.36, repeat: 7, yoyo: true }, at)
-            .to(q(`.story-stage .cast-${who} .drape`), { skewX: who === "bride" ? 3 : 2, transformOrigin: "50% 0%", duration: 0.72, repeat: 3, yoyo: true }, at);
+        // B · entrance from opposite sides (a soft step, no bouncing)
+        const walk = (fig: Element[], t: number) => {
+          tl.to(fig, { xPercent: 0, duration: 2.6, ease: "power1.out" }, t)
+            .to(fig, { yPercent: -0.35, duration: 0.32, repeat: 6, yoyo: true }, t + 0.05)
+            .to(fig, { yPercent: 0, duration: 0.25 }, t + 2.3);
         };
-        walk("bride", bride, heldB, COUPLE.brideX, COUPLE.brideHeld.x, 0.4);
-        walk("groom", groom, heldG, COUPLE.groomX, COUPLE.groomHeld.x, 0.75);
+        walk(groomWalk, 0.3);
+        walk(brideWalk, 0.45);
+        tl.to([groomWalk, brideWalk], { autoAlpha: 0, duration: 0.5 }, 2.95)
+          .to([groomStand, brideStand], { autoAlpha: 1, duration: 0.5 }, 2.95);
 
-        // 5 · varmala exchange — Samira first, then Chinmay
-        const exchange = (giver: "bride" | "groom", held: Element, path: { x: number; y: number }[], at: number) => {
-          const receiver = giver === "bride" ? "groom" : "bride";
-          tl.to(arm(giver, "hold"), { opacity: 0, duration: 0.25 }, at)
-            .to(arm(giver, "raise"), { opacity: 1, duration: 0.25 }, at)
-            .to(held, { keyframes: path.map((p) => ({ x: p.x, y: p.y, duration: 0.42 })), ease: "sine.inOut" }, at + 0.05)
-            .to(held, { opacity: 0, duration: 0.22 }, at + 1.25)
-            .to(worn(receiver), { opacity: 1, duration: 0.22 }, at + 1.25)
-            .to(arm(giver, "raise"), { opacity: 0, duration: 0.3 }, at + 1.35)
-            .to(arm(giver, "rest"), { opacity: 1, duration: 0.3 }, at + 1.35);
+        // C · meeting: a pause, leaning towards each other; garlands in hand
+        tl.to(groomStand, { rotation: 1.4, duration: 0.6, yoyo: true, repeat: 1 }, 3.5)
+          .to(brideStand, { rotation: -1.4, duration: 0.6, yoyo: true, repeat: 1 }, 3.55)
+          .to([toGroom, toBride], { autoAlpha: 1, duration: 0.5 }, 3.4);
+
+        // D · varmala: raised over the partner's head, lowered onto the shoulders
+        const place = (garland: Element[], worn: Box, receiver: Element[], lean: number, t: number) => {
+          const overHead = { ...worn, y: worn.y - 300 };
+          tl.to(garland, { ...at(worn, overHead), duration: 0.75, ease: "power1.inOut" }, t)
+            .to(garland, { xPercent: 0, yPercent: 0, scale: 1, duration: 0.7, ease: "power2.out" }, t + 0.8)
+            .to(receiver, { rotation: lean, duration: 0.45, yoyo: true, repeat: 1 }, t + 0.7);
         };
-        exchange("bride", heldB, [{ x: 206, y: 300 }, { x: 226, y: 272 }, COUPLE.onGroom], 4.0);
-        exchange("groom", heldG, [{ x: 194, y: 300 }, { x: 174, y: 272 }, COUPLE.onBride], 5.75);
+        place(toGroom, fromBride.worn, groomStand, 1.6, 4.4);
+        place(toBride, fromGroom.worn, brideStand, -1.6, 6.0);
 
-        // 6 · blessing glow + petal shower
-        tl.to(q(".story-glow"), { autoAlpha: 1, duration: 1.4 }, 7.3).to(q(".story-glow"), { autoAlpha: 0.55, duration: 2 }, 8.7);
+        // E · celebration
+        tl.to(bloom, { autoAlpha: 1, duration: 1, ease: "sine.out" }, 7.4)
+          .to(bloom, { autoAlpha: 0.4, duration: 1.8 }, 8.4)
+          .to(sparkles, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: { each: 0.12, from: "random" }, ease: "back.out(3)" }, 7.5)
+          .to(sparkles, { autoAlpha: 0, scale: 0.4, duration: 0.6, stagger: { each: 0.1, from: "random" } }, 8.6);
+        const H = stage.offsetHeight;
+        const W = stage.offsetWidth;
         petals.forEach((p) => {
           tl.fromTo(
             p,
-            { x: gsap.utils.random(-30, 30), y: -20, rotation: gsap.utils.random(0, 360), autoAlpha: 1 },
-            { x: `+=${gsap.utils.random(-40, 40)}`, y: H + 20, rotation: `+=${gsap.utils.random(180, 420)}`, duration: gsap.utils.random(2.6, 3.6), ease: "none" },
-            gsap.utils.random(7.2, 8.2),
+            { x: gsap.utils.random(0, W), y: -24, rotation: gsap.utils.random(0, 360), autoAlpha: 1 },
+            { x: `+=${gsap.utils.random(-50, 50)}`, y: H + 24, rotation: `+=${gsap.utils.random(200, 480)}`, duration: gsap.utils.random(3, 4), ease: "none" },
+            gsap.utils.random(7.3, 8.4),
           );
         });
+        tl.to(lines[0], { autoAlpha: 1, y: 0, duration: 0.7, ease: "power2.out" }, 7.7)
+          .to(names, { clipPath: "inset(-20% 0% -30% 0%)", duration: 1.1, ease: "power1.inOut", stagger: 0.5 }, 7.9)
+          .to(lines.slice(1), { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.3 }, 9.1);
 
-        // 7 · names in calligraphy, written line by line
-        tl.to(names, { clipPath: "inset(-10% 0% -20% 0%)", duration: 1.3, ease: "power1.inOut", stagger: 0.75 }, 7.6);
-
-        ScrollTrigger.create({
-          trigger: stage,
-          start: "top 42%",
+        // Starts as soon as the stage begins to scroll into view.
+        const st = ScrollTrigger.create({ trigger: stage, start: "top 85%", once: true, onEnter: () => tl.play() });
+        // Scrolling on before the finale: fast-forward so no empty gap remains.
+        const words = ScrollTrigger.create({
+          trigger: q(".story-words")[0],
+          start: "top 40%",
           once: true,
-          onEnter: () => tl.play(),
+          onEnter: () => {
+            if (tl.progress() < 1) tl.play().timeScale(4);
+          },
         });
+        return () => {
+          st.kill();
+          words.kill();
+        };
       });
     },
     { scope: root },

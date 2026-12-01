@@ -7,8 +7,9 @@ import { siteMeta } from "@/data/wedding";
 
 type Fallback = { url: string; copied: boolean } | null;
 
+/** Always share the canonical invitation address. */
 function currentUrl() {
-  return `${window.location.origin}${window.location.pathname}`;
+  return siteMeta.url;
 }
 
 async function copyText(text: string): Promise<boolean> {

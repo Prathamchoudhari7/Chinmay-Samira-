@@ -65,10 +65,17 @@ export type WeddingConfig = {
     readonly signOff: string;
   };
   readonly tagline: string;
+  /**
+   * Background song (native HTML audio). Put an authorised MP3 at
+   * public/audio/bol-halke-halke.mp3; until it exists the site stays silent
+   * and no music button is shown.
+   */
   readonly music: {
-    /** e.g. "/audio/wedding-music.mp3" once a licensed track is supplied. */
-    readonly src: `/${string}` | null;
-    readonly title: string | null;
+    readonly file: `/${string}`;
+    /** Seconds into the track where playback begins (0 = from the start). */
+    readonly startAt: number;
+    readonly title: string;
+    readonly film: string;
   };
   readonly assets: {
     /** Extracted from CWIE.pdf page 1 (transparent cut-out). */
@@ -137,8 +144,10 @@ export const wedding: WeddingConfig = {
   },
   tagline: "A Celebration of Love",
   music: {
-    src: null,
-    title: null,
+    file: "/audio/bol-halke-halke.mp3",
+    startAt: 0,
+    title: "Bol Na Halke Halke",
+    film: "Jhoom Barabar Jhoom",
   },
   assets: {
     divineArt: {
@@ -157,6 +166,8 @@ export const wedding: WeddingConfig = {
 };
 
 export const siteMeta = {
+  /** Canonical address used for sharing and link previews. */
+  url: "https://chinmay-weds-samira.vercel.app/",
   title: "Chinmay & Samira | Wedding Invitation",
   description:
     "Together with their families, Chinmay and Samira invite you to celebrate their wedding on Sunday, 13 December 2026, at NICO HALL, Mumbai.",

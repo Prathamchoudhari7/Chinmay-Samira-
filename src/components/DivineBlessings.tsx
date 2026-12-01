@@ -33,7 +33,7 @@ export default function DivineBlessings() {
               width={art.width}
               height={art.height}
               alt={art.alt}
-              priority
+              preload
               sizes="(max-width: 480px) 74vw, 355px"
               className="h-auto w-full"
             />
